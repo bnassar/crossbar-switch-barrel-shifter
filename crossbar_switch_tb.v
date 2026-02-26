@@ -1,66 +1,50 @@
 `timescale 1ns / 1ps
 
 module crossbar_switch_tb;
-	localparam N = 8; // Quantidade de portas de entrada do switch
-	localparam W = 8; // Tamanho do barramento de cada porta do switch
+	localparam N = 8;              // Quantidade de portas de entrada do switch
+	localparam W = 8;              // Tamanho do barramento de cada porta do switch
+	localparam N_BITS = $clog2(N)  // Quantidade de bits para representar o valor N
 
-    reg clk;                                 // Clock
-    reg [N-1:0] [W-1:0] in;                  // Portas de entrada do switch
-	reg [N-1:0] [$clog2(N)-1:0] input_sel;   // Seletores de portas de entrada (a ser utilizado pelas portas de saída)
-	reg [N-1:0] output_enable;               // Ativadores das portas de saída do switch
-	wire [N-1:0] [W-1:0] out;                // Portas de saída do switch
-	wire mapping_error;                      // Sinal de erro de mapeamento (mapeamento de portas não permitido pelo Barrel Shifter)
-	wire collision_error;                    // Sinal de erro de colisão (duas ou mais saídas escolheram a mesma entrada)
+    reg clk;                    // Clock (somente para o ambiente de teste)
+    reg [N*W-1:0] in;           // MATRIZ ACHATADA: Portas de entrada do switch
+	reg [N*N_BITS-1:0] route;   // MATRIZ ACHATADA: Rota desejada (saída i deseja a entrada route[i*N_BITS +: N_BITS])
+	reg [N-1:0] output_enable;  // Ativadores das portas de saída do switch
+	wire [N*W-1:0] out;         // MATRIZ ACHATADA: Portas de saída do switch
+	wire mapping_error;         // Sinal de erro de mapeamento (mapeamento não suportado pelo Barrel Shifter ou colisão ocorrida)
 
 	// Instância do módulo top-level
-    crossbar_switch #(
-		.N(N),
-		.W(W)
-	) cs1 (
-		.clk(clk),
+    crossbar_switch #( .N(N), .W(W) ) DUT (
 		.in(in),
-		.input_sel(input_sel),
+		.route(route),
 		.output_enable(output_enable),
 		.out(out),
-		.mapping_error(mapping_error),
-		.collision_error(collision_error)
+		.mapping_error(mapping_error)
     );
 
 	// Sinais que serão monitorados no console (a cada mudança de valor, é exibido no console da simulação)
 	initial begin
-		$monitor("Tempo: %08t | in=%p, input_sel=%p, output_enable=%b | out=%p, mapping_error=%b, collision_error=%b",
-				$time, in, input_sel, output_enable, out, mapping_error, collision_error);
+		$monitor("Tempo: %08t | in=%b | route=%b, output_enable=%b, shift=%b | out=%b, mapping_error=%b",
+				$time, in, route, output_enable, DUT.monitor.shift, out, mapping_error);
 	end
 
 	// Inicialização do clock
 	initial begin
 		clk = 1'b0;
-		forever begin
-			#1 clk = ~clk;
-		end
+		forever #1 clk = ~clk;
 	end
 
 	// Geração dos sinais de entrada
 	initial begin
 		// TODO
-
-		// SUGESTÃO: sinais de entrada osciladores seguindo a seguinte lógica:
-		//   * Porta 0: 1 período = +2 períodos de clock
-		//   * Porta 1: 1 período = -2 períodos de clock (defasagem de 180 graus em relação ao sinal anterior)
-		//
-		//   * Porta 2: 1 período = +3 períodos de clock
-		//   * Porta 3: 1 período = -3 períodos de clock (defasagem de 180 graus em relação ao sinal anterior)
-		//
-		//   * ...
 	end
 
 	// CASOS DE TESTE
 	initial begin
 		$display("\nTESTE - MAPEAMENTO TOTAL 1 (TODAS AS PORTAS DE ENTRADAS MAPEADAS PARA SAIDAS) COM ZERAGEM PARCIAL APOS UM TEMPO");
-		// TODO (Atenção! Deve haver zeragem assíncrona "output_enable" de algumas saídas após um tempo)
+		// TODO (Atenção! Deve haver zeragem imediata "output_enable" de algumas saídas após um tempo)
 
 		$display("\nTESTE - MAPEAMENTO TOTAL 2 (TODAS AS PORTAS DE ENTRADAS MAPEADAS PARA SAIDAS), SEGUIDA POR MAPEAMENTO TOTAL 3, SEGUIDA POR ZERAGEM TOTAL");
-		// TODO (Atenção! Mapeamento total 2, seguida por mapeamento total 3, seguida por zeragem assíncrona de todas as saídas)
+		// TODO (Atenção! Mapeamento total 2, seguida por mapeamento total 3, seguida por zeragem imediata de todas as saídas)
 
 		$display("\nTESTE - MAPEAMENTO PARCIAL 1 (ALGUMAS PORTAS DE ENTRADAS MAPEADAS PARA SAIDAS)");
 		// TODO
@@ -85,6 +69,9 @@ module crossbar_switch_tb;
 
 		$display("\nTESTE - MAPEAMENTO COM COLISAO (A MESMA PORTA DE ENTRADA MAPEADA PARA MULTIPLAS SAIDAS)");
 		// TODO
+
+		$display("\nTESTE - MAPEAMENTO COM FALSA COLISAO (A MESMA PORTA DE ENTRADA MAPEADA PARA MULTIPLAS SAIDAS, MAS APENAS 1 DELAS HABILITADA)");
+		// TODO (Atenção! Dentre as saídas requisitando a mesma entrada, apenas 1 delas deve estar com "output_enable = 1")
 
 		$finish; // Finalizar a simulação
 	end
