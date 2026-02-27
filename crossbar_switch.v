@@ -1,4 +1,4 @@
-// MÓDULO TOP-LEVEL
+// CROSSBAR SWITCH NxN: TOP-LEVEL
 
 module crossbar_switch #(
 	parameter N = 8,                 // Quantidade de portas de entrada do switch
@@ -34,7 +34,7 @@ module crossbar_switch #(
 	generate
 		for(i = 0; i < N; i = i + 1) begin : GEN_OUTPUT_ENABLE
 			assign data_out[i*W +: W] =
-				output_enable[i] ? data_out[i*W +: W] : {W{1'b0}};  // 1 mux para cada output_enable[i]
+				output_enable[i] ? data_out[i*W +: W] : {W{1'b0}};  // Mux 2x1 com output_enable[i] como seletor
 		end
 	endgenerate
 

@@ -1,4 +1,4 @@
-// MÓDULO DE MONITORIA
+// CROSSBAR SWITCH NxN: MONITORIA
 
 module crossbar_switch_monitor #(
 	parameter N = 8,               // Quantidade de portas de entrada do switch

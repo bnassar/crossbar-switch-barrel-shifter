@@ -1,3 +1,18 @@
+// CROSSBAR SWITCH NXN: BARREL SHIFTER NXN CAMADA ÚNICA COM BARRAMENTO DE W BITS:
+//    * Quantidade de mapeamentos cheios suportados: N;
+//        - Deslocamento à esquerda (com N=4: {3, 2, 1, 0} -> {0, 3, 2, 1} -> {1, 0, 3, 2} -> {2, 1, 0, 3} ).
+//    * Circuito 100% combinacional;
+//    * Quantidade de camadas: 1;
+//        - Quantidade de muxes na camada: N muxes Nx1;
+//    * Fios com potencial de interseção: N²*W = O(N²*W);
+//    * Atraso de propagação: O(1);
+//    * Fan-out dos buffers de entrada: N;
+//    * Conversor de código:
+//      - Entrada: "shift";
+//      - Saídas: sinais que controlam os seletores dos muxes.
+// CONCLUSÃO: baixo tempo de propagação, mas redução de possíveis mapeamentos e roteamento de barramentos complexo.
+//    * Para crossbar switches, é uma ABORDAGEM SEM SENTIDO: mais cara do que um crossbar switch tradicional para uma piora de capacidade.
+
 module crossbar_switch_barrel_shifter #(
 	parameter N = 8,  // Quantidade de portas de entrada do switch
 	parameter W = 8   // Tamanho do barramento de cada porta do switch
@@ -6,17 +21,6 @@ module crossbar_switch_barrel_shifter #(
 	input wire [$clog2(N)-1:0] shift,  // Quantidade de deslocamento circular a ser feito pelo barrel-shifter
 	output wire [N-1:0] [W-1:0] out    // Portas de saída do switch
 );
-
-	// VERSÃO UNIFICADA
-	// CONTRIBUIÇÕES DE: LUCAS, HYAGO, BRUNO NASSAR
-	// Crossbar switch barrel shifter NxN:
-	//  * Quantidade de muxes: N muxes Nx1 em uma única camada;
-	//  * Pontos de interseção: N²;
-	//  * Complexidade do atraso de propagação: O(1);
-	//  * Fan-out dos buffers de entrada: N;
-	//  * Conversor de código:
-	//    - Entrada: "shift";
-	//    - Saídas: sinais que controlam os seletores dos muxes.
 
 	wire [2*N-1:0] [W-1:0] in_double;
 	assign in_double = {in, in};
@@ -28,19 +32,5 @@ module crossbar_switch_barrel_shifter #(
 			assign out[k] = in_double[k + shift];
 		end
 	endgenerate
-
-	// // CONTRIBUIÇÃO DE: HYAGO
-	// genvar k;
-	// generate
-	//     for (k = 0; k < N; k = k + 1) begin: G_ROT
-	// 		assign out[k] = in[(k + shift) % N];
-	// 	end
-	// endgenerate
-
-	// // CONTRIBUIÇÃO DE: LUCAS
-	// wire [ 2 * N - 1 : 0] double_in;
-	//
-    // assign double_in = { in , in};      //Duplica a entrada para permitir a rotação, tornando o código sintetizavel
-    // assign out = double_in >> shift ;   //Realiza o deslocamento dos valores conforme o valor de shift, entregando a saída no valor desejado
 
 endmodule
