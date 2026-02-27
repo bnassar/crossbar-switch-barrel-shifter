@@ -12,9 +12,9 @@ module crossbar_switch #(
 	output wire mapping_error          // Sinal de erro de mapeamento (mapeamento não suportado pelo Barrel Shifter ou colisão ocorrida)
 );
 
-	wire [N_BITS-1:0] shift;           // Quantidade de deslocamento circular a ser feito pelo barrel-shifter
+	wire [N_BITS-1:0] shift;  // Quantidade de deslocamento circular a ser feito pelo barrel-shifter
 
-	// Instanciar módulos:
+	// Instanciar módulo de monitoria
 	crossbar_switch_monitor #(.N(N)) monitor (
 		.route(route),
 		.output_enable(output_enable),
@@ -22,14 +22,20 @@ module crossbar_switch #(
 		.mapping_error(mapping_error)
 	);
 
+	// Instanciar módulo barrel shifter
 	crossbar_switch_barrel_shifter_multiLayer #(.N(N), .W(W)) bs (
 		.data_in(data_in),
 		.shift(shift),
 		.data_out(data_out)
 	);
 
-	// TODO
-	// Implementar lógica do "output_enable"
-	// Zerar saídas não requisitadas, mesmo que o sinal de controle "output_enable" esteja ativado
+	// Habilitar saídas (output_enable)
+	genvar i;
+	generate
+		for(i = 0; i < N; i = i + 1) begin : GEN_OUTPUT_ENABLE
+			assign data_out[i*W +: W] =
+				output_enable[i] ? data_out[i*W +: W] : {W{1'b0}};  // 1 mux para cada output_enable[i]
+		end
+	endgenerate
 
 endmodule

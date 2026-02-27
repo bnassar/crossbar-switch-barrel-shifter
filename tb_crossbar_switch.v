@@ -40,6 +40,8 @@ module tb_crossbar_switch;
 
 	// CASOS DE TESTE
 	initial begin
+		$display("TESTE - MAPEAMENTO NULO");
+
 		$display("\nTESTE - MAPEAMENTO TOTAL 1 (TODAS AS PORTAS DE ENTRADAS MAPEADAS PARA SAIDAS) COM ZERAGEM PARCIAL APOS UM TEMPO");
 		// TODO (Atenção! Deve haver zeragem imediata "output_enable" de algumas saídas após um tempo)
 
