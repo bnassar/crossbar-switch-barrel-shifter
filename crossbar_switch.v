@@ -5,16 +5,16 @@ module crossbar_switch #(
 	parameter W = 8,                 // Tamanho do barramento de cada porta do switch
 	localparam N_BITS = $clog2(N)    // Quantidade de bits para representar o valor N
 )(
-    input wire [N*W-1:0] in,           // MATRIZ ACHATADA: Portas de entrada do switch
+    input wire [N*W-1:0] data_in,      // MATRIZ ACHATADA: Portas de entrada do switch
 	input wire [N*N_BITS-1:0] route,   // MATRIZ ACHATADA: Rota desejada (saída i deseja a entrada route[i*N_BITS +: N_BITS])
 	input wire [N-1:0] output_enable,  // Ativadores das portas de saída do switch
-	output wire [N*W-1:0] out,         // MATRIZ ACHATADA: Portas de saída do switch
+	output wire [N*W-1:0] data_out,    // MATRIZ ACHATADA: Portas de saída do switch
 	output wire mapping_error          // Sinal de erro de mapeamento (mapeamento não suportado pelo Barrel Shifter ou colisão ocorrida)
 );
 
 	wire [N_BITS-1:0] shift;           // Quantidade de deslocamento circular a ser feito pelo barrel-shifter
 
-	wire [N*W-1:0] out_inner;
+	wire [N*W-1:0] data_out_inner;
 	wire mapping_error_inner;
 
 	// TODO
@@ -26,7 +26,7 @@ module crossbar_switch #(
 	// Implementar lógica do "output_enable"
 	// Zerar saídas não requisitadas, mesmo que o sinal de controle "output_enable" esteja ativado
 
-	assign out = out_inner;
+	assign data_out = data_out_inner;
 	assign mapping_error = mapping_error_inner;
 
 endmodule

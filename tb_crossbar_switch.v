@@ -1,30 +1,30 @@
 `timescale 1ns / 1ps
 
-module crossbar_switch_tb;
-	localparam N = 8;              // Quantidade de portas de entrada do switch
-	localparam W = 8;              // Tamanho do barramento de cada porta do switch
-	localparam N_BITS = $clog2(N)  // Quantidade de bits para representar o valor N
+module tb_crossbar_switch;
+	localparam N = 8;               // Quantidade de portas de entrada do switch
+	localparam W = 8;               // Tamanho do barramento de cada porta do switch
+	localparam N_BITS = $clog2(N);  // Quantidade de bits para representar o valor N
 
-    reg clk;                    // Clock (somente para o ambiente de teste)
-    reg [N*W-1:0] in;           // MATRIZ ACHATADA: Portas de entrada do switch
-	reg [N*N_BITS-1:0] route;   // MATRIZ ACHATADA: Rota desejada (saída i deseja a entrada route[i*N_BITS +: N_BITS])
-	reg [N-1:0] output_enable;  // Ativadores das portas de saída do switch
-	wire [N*W-1:0] out;         // MATRIZ ACHATADA: Portas de saída do switch
-	wire mapping_error;         // Sinal de erro de mapeamento (mapeamento não suportado pelo Barrel Shifter ou colisão ocorrida)
+    reg clk;                     // Clock (somente para o ambiente de teste)
+    reg [N*W-1:0] data_in;       // MATRIZ ACHATADA: Portas de entrada do switch
+	reg [N*N_BITS-1:0] route;    // MATRIZ ACHATADA: Rota desejada (saída i deseja a entrada route[i*N_BITS +: N_BITS])
+	reg [N-1:0] output_enable;   // Ativadores das portas de saída do switch
+	wire [N*W-1:0] data_out;     // MATRIZ ACHATADA: Portas de saída do switch
+	wire mapping_error;          // Sinal de erro de mapeamento (mapeamento não suportado pelo Barrel Shifter ou colisão ocorrida)
 
 	// Instância do módulo top-level
     crossbar_switch #( .N(N), .W(W) ) DUT (
-		.in(in),
+		.data_in(data_in),
 		.route(route),
 		.output_enable(output_enable),
-		.out(out),
+		.data_out(data_out),
 		.mapping_error(mapping_error)
     );
 
 	// Sinais que serão monitorados no console (a cada mudança de valor, é exibido no console da simulação)
 	initial begin
-		$monitor("Tempo: %08t | in=%b | route=%b, output_enable=%b, shift=%b | out=%b, mapping_error=%b",
-				$time, in, route, output_enable, DUT.monitor.shift, out, mapping_error);
+		$monitor("Tempo: %08t | data_in=%b | route=%b, output_enable=%b, shift=%b | data_out=%b, mapping_error=%b",
+				$time, data_in, route, output_enable, DUT.monitor.shift, data_out, mapping_error);
 	end
 
 	// Inicialização do clock
