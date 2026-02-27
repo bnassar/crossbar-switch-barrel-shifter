@@ -13,7 +13,7 @@ module tb_crossbar_switch;
 	wire mapping_error;          // Sinal de erro de mapeamento (mapeamento não suportado pelo Barrel Shifter ou colisão ocorrida)
 
 	// Instância do módulo top-level
-    crossbar_switch #( .N(N), .W(W) ) DUT (
+    crossbar_switch #(.N(N), .W(W)) DUT (
 		.data_in(data_in),
 		.route(route),
 		.output_enable(output_enable),

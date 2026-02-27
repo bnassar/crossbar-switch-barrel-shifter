@@ -14,19 +14,22 @@ module crossbar_switch #(
 
 	wire [N_BITS-1:0] shift;           // Quantidade de deslocamento circular a ser feito pelo barrel-shifter
 
-	wire [N*W-1:0] data_out_inner;
-	wire mapping_error_inner;
-
-	// TODO
 	// Instanciar módulos:
-	//   > crossbar_switch_monitor (monitor)
-	//   > crossbar_switch_barrel_shifter (bs)
+	crossbar_switch_monitor #(.N(N)) monitor (
+		.route(route),
+		.output_enable(output_enable),
+		.shift(shift),
+		.mapping_error(mapping_error)
+	);
+
+	crossbar_switch_barrel_shifter_multiLayer #(.N(N), .W(W)) bs (
+		.data_in(data_in),
+		.shift(shift),
+		.data_out(data_out)
+	);
 
 	// TODO
 	// Implementar lógica do "output_enable"
 	// Zerar saídas não requisitadas, mesmo que o sinal de controle "output_enable" esteja ativado
-
-	assign data_out = data_out_inner;
-	assign mapping_error = mapping_error_inner;
 
 endmodule
