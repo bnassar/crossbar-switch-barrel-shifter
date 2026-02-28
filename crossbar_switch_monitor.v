@@ -1,7 +1,7 @@
 // CROSSBAR SWITCH NxN: MONITORIA
 
 module crossbar_switch_monitor #(
-	parameter N = 8,               // N = 2^k: Quantidade de portas de entrada do switch
+	parameter N = 8,               // Quantidade de portas de entrada do switch. IMPORTANTE: N = 2^k
 	localparam N_BITS = $clog2(N)  // Quantidade de bits para representar o valor N
 )(
 	input wire [N*N_BITS-1:0] routes,  // MATRIZ ACHATADA: Rotas desejadas (saída i deseja a entrada routes[i*N_BITS +: N_BITS])

@@ -1,8 +1,8 @@
 `timescale 1ns / 1ps
 
 module tb_crossbar_switch;
-	localparam N = 8;               // N = 2^j: Quantidade de portas de entrada do switch
-	localparam W = 8;               // W = 2*k: Tamanho do barramento de cada porta do switch
+	localparam N = 8;               // Quantidade de portas de entrada do switch. IMPORTANTE: (N = 2^k) e (N >= 2) para ESSA TESTBENCH
+	localparam W = 8;               // Tamanho do barramento de cada porta do switch. IMPORTANTE: (W = 2*i) e (2 <= W <= 10) para ESSA TESTBENCH
 	localparam N_BITS = $clog2(N);  // Quantidade de bits para representar o valor N
 
     reg clk;                     // Clock (somente para o ambiente de teste)
@@ -12,7 +12,9 @@ module tb_crossbar_switch;
 	wire [N*W-1:0] data_out;     // MATRIZ ACHATADA: Portas de saída do switch
 	wire mapping_error;          // Sinal de erro de mapeamento (mapeamento não suportado pelo Barrel Shifter ou colisão ocorrida)
 
-	// Instância do módulo top-level
+	integer i;
+
+	// 1) Instância do módulo top-level
     crossbar_switch #(.N(N), .W(W)) DUT (
 		.data_in(data_in),
 		.routes(routes),
@@ -21,23 +23,69 @@ module tb_crossbar_switch;
 		.mapping_error(mapping_error)
     );
 
-	// Sinais que serão monitorados no console (a cada mudança de valor, é exibido no console da simulação)
-	initial begin
-		$monitor("Tempo: %08t | data_in=%b | routes=%b, output_enable=%b, shift=%b | data_out=%b, mapping_error=%b",
-				$time, data_in, routes, output_enable, DUT.monitor.shift, data_out, mapping_error);
+	// 2) Geração de strings para a função $monitor()
+	//    * Arrays a serem formatados: data_in, routes, output_enable, data_out
+	//    * Cada 8 bits do array "_str" é um caracter ASCII.
+	localparam ASCII_CHARS = 32;                     // Quantidade de caracteres no mapa ASCII
+	localparam ASCII_IDX_BITS = $clog2(ASCII_CHARS); // Quantidade de bits do índice do mapa ASCII
+
+	reg [ASCII_CHARS*8-1:0] ascii_map = {"VUTSRQPONMLKJIHGFEDCBA9876543210"};   // Mapa ASCII
+
+	// Função para obter o caractere ASCII de índice informado
+	function [7:0] get_ascii_char;
+		input [ASCII_IDX_BITS:0] ascii_map_idx;  // Índice do mapa ASCII (mapa 32 caracteres -> índice de 5 bits)
+
+		begin
+			get_ascii_char = ascii_map[ascii_map_idx*8 +: 8];
+		end
+	endfunction
+
+	// 2.1) data_in -> data_in_str
+	//      - Formato da string: "..._BB_AA_99_..._22_11", onde data_in[0]=11, data_in[1]=22, ..., data_in[9]=AA, ...
+	//      - Quantidade de bits: [(N) portas * (8+8) bits] + [(N-1) separadores * (8) bits]
+	reg [(N*16+(N-1)*8)-1:0] data_in_str;
+
+	always @(data_in) begin
+		data_in_str = "";
+
+		for (i = 0; i < N; i = i + 1) begin
+			data_in_str = {
+				get_ascii_char(data_in[(   i*W   ) +: W/2]), data_in_str,   // Primeira metade do barramento de data_in[i]
+				get_ascii_char(data_in[(i*W + W/2) +: W/2]), data_in_str    // Segunda metade do barramento de data_in[i]
+			};
+
+			if (i < N-1)
+				data_in_str = {"_", data_in_str}; // Separador "_"
+		end
 	end
 
-	// Inicialização do clock (somente para o ambiente de teste)
+	// 2.2) routes -> routes_str
+	reg [(N*8+(N-1)*8)-1:0] routes_str;
+	// TODO
+
+	// 2.2) output_enable -> output_enable_str
+	reg [(N*8+(N-1)*8)-1:0] output_enable_str;
+	// TODO
+
+	// 2.2) data_out -> data_out_str
+	reg [(N*16+(N-1)*8)-1:0] data_out_str;
+	// TODO
+
+	// 3) Sinais que serão monitorados no console (a cada mudança de valor, é exibido no console da simulação)
+	initial begin
+		$monitor("Tempo: %08t | data_in=%s | routes=%s, output_enable=%s, shift=%d | data_out=%b, mapping_error=%b",
+				$time, data_in_str, routes_str, output_enable_str, DUT.monitor.shift, data_out_str, mapping_error);
+	end
+
+	// 4) Inicialização do clock (somente para o ambiente de teste)
 	initial begin
 		clk = 1'b0;
 		forever #1 clk = ~clk;
 	end
 
-	// Geração dos sinais de entrada
-	integer i;
-
+	// 5) Geração dos sinais de entrada
 	initial begin
-		// Importante: Esse formato de geração de sinais só é válido se N = 2*i
+		// IMPORTANTE: Esse formato de geração de sinais só é válido se W = 2*i
 		for (i = 1; i <= N; i = i + 1) begin
 			// Formato (W=8):  { {  1000_1000}, ...,   {0011_0011},   {0010_0010},   {0001_0001} }
 			// Formato (W=10): { {10000_10000}, ..., {00011_00011}, {00010_00010}, {00001_00001} }
@@ -45,45 +93,84 @@ module tb_crossbar_switch;
 		end
 	end
 
-	// CASOS DE TESTE
+	// 6) Auto-checagem de comportamento
+	reg [N_BITS-1:0] shift;
+	reg [N*W-1:0] data_in_rotated;
+	reg [N*W-1:0] mask;
+	reg output_matches_shiftedInput;
+
+	always @(*) begin
+		shift = DUT.monitor.shift;
+		data_in_rotated = (data_in << shift*W) | (data_in >> N*W - shift*W); // Rotação à esquerda
+
+		// Geração da máscara a partir do output_enable (um "output_enable de barramento W")
+		for (i = 0; i < N; i = i + 1) begin
+			mask[i*W +: W] = {W{output_enable[i]}};
+		end
+
+		// Comparação da saída com a entrada artificialmente rotacionada, usando "output_enable" como máscara
+		output_matches_shiftedInput = &(~(data_out ^ data_in_rotated) | ~mask);
+
+		// Checagem de comportamento incorreto do circuito
+		if (output_matches_shiftedInput && mapping_error)
+			$error(">>>>> FUNCIONAMENTO INCORRETO!!");
+		if (!output_matches_shiftedInput && !mapping_error)
+			$error(">>>>> FUNCIONAMENTO INCORRETO!!");
+	end
+
+	// 7) CASOS DE TESTE
 	initial begin
-		$display("TESTE - MAPEAMENTO NULO");
+		$display(">>> CROSSBAR SWITCH NxN BARREL SHIFTER MULTI-CAMADAS (N=%d; W=%d) <<<", N, W);
+
+		$display("\nTESTE - MAPEAMENTO NULO");
 		// TODO
+		#8;
 
 		$display("\nTESTE - MAPEAMENTO TOTAL 1 (TODAS AS PORTAS DE ENTRADAS MAPEADAS PARA SAIDAS) COM ZERAGEM PARCIAL APOS UM TEMPO");
 		// TODO (Atenção! Deve haver zeragem imediata "output_enable" de algumas saídas após um tempo)
+		#8;
 
 		$display("\nTESTE - MAPEAMENTO TOTAL 2, SEGUIDA POR MAPEAMENTO TOTAL 3, SEGUIDA POR ZERAGEM TOTAL");
 		// TODO (Atenção! Mapeamento total 2, seguida por mapeamento total 3, seguida por zeragem imediata de todas as saídas)
+		#8;
 
 		$display("\nTESTE - MAPEAMENTO PARCIAL 1 (ALGUMAS PORTAS DE ENTRADAS MAPEADAS PARA SAIDAS)");
 		// TODO
+		#8;
 
 		$display("\nTESTE - MAPEAMENTO TOTAL INVALIDO 1 (TODAS AS PORTAS DE ENTRADAS MAPEADAS PARA SAIDAS, MAS COMBINACAO NAO SUPORTADA PELO BARREL SHIFTER)");
 		// TODO
+		#8;
 
 		$display("\nTESTE - MAPEAMENTO PARCIAL 2");
 		// TODO
+		#8;
 
 		$display("\nTESTE - MAPEAMENTO TOTAL INVALIDO 2 (TODAS AS PORTAS DE ENTRADAS MAPEADAS PARA SAIDAS, MAS COMBINACAO NAO SUPORTADA PELO BARREL SHIFTER)");
 		// TODO
+		#8;
 
 		$display("\nTESTE - MAPEAMENTO TOTAL 4");
 		// TODO
+		#8;
 
 		$display("\nTESTE - MAPEAMENTO PARCIAL INVALIDO (ALGUMAS PORTAS DE ENTRADAS MAPEADAS PARA SAIDAS, MAS COMBINACAO NAO SUPORTADA PELO BARREL SHIFTER)");
 		// TODO
+		#8;
 
 		$display("\nTESTE - MAPEAMENTO TOTAL 5");
 		// TODO
+		#8;
 
 		$display("\nTESTE - MAPEAMENTO COM COLISAO (A MESMA PORTA DE ENTRADA MAPEADA PARA MULTIPLAS SAIDAS)");
 		// TODO
+		#8;
 
 		$display("\nTESTE - MAPEAMENTO COM FALSA COLISAO (A MESMA PORTA DE ENTRADA MAPEADA PARA MULTIPLAS SAIDAS, MAS APENAS 1 DELAS HABILITADA)");
 		// TODO (Atenção! Dentre as saídas requisitando a mesma entrada, apenas 1 delas deve estar com "output_enable = 1")
+		#8;
 
-		$finish; // Finalizar a simulação
+		$finish;
 	end
 
 	// // DEPURAÇÃO (UTILIZAR PARA TESTES, CASO NECESSÁRIO)

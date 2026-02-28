@@ -15,8 +15,8 @@
 //      piora de capacidade (não há benefícios).
 
 module crossbar_switch_barrel_shifter_singleLayer #(
-	parameter N = 8,               // N = 2^k: Quantidade de portas de entrada do switch
-	parameter W = 8,               // W >= 1:  Tamanho do barramento de cada porta do switch
+	parameter N = 8,               // Quantidade de portas de entrada do switch. IMPORTANTE: N = 2^k
+	parameter W = 8,               // Tamanho do barramento de cada porta do switch. IMPORTANTE: W >= 1
 	localparam N_BITS = $clog2(N)  // Quantidade de bits para representar o valor N
 )(
     input wire [N*W-1:0] data_in,    // MATRIZ ACHATADA: Portas de entrada do switch
