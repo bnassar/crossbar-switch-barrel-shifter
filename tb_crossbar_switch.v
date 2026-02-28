@@ -1,8 +1,8 @@
 `timescale 1ns / 1ps
 
 module tb_crossbar_switch;
-	localparam N = 8;               // Quantidade de portas de entrada do switch
-	localparam W = 8;               // Tamanho do barramento de cada porta do switch
+	localparam N = 8;               // N = 2^j: Quantidade de portas de entrada do switch
+	localparam W = 8;               // W = 2*k: Tamanho do barramento de cada porta do switch
 	localparam N_BITS = $clog2(N);  // Quantidade de bits para representar o valor N
 
     reg clk;                     // Clock (somente para o ambiente de teste)
@@ -27,15 +27,22 @@ module tb_crossbar_switch;
 				$time, data_in, routes, output_enable, DUT.monitor.shift, data_out, mapping_error);
 	end
 
-	// Inicialização do clock
+	// Inicialização do clock (somente para o ambiente de teste)
 	initial begin
 		clk = 1'b0;
 		forever #1 clk = ~clk;
 	end
 
 	// Geração dos sinais de entrada
+	integer i;
+
 	initial begin
-		// TODO
+		// Importante: Esse formato de geração de sinais só é válido se N = 2*i
+		for (i = 1; i <= N; i = i + 1) begin
+			// Formato (W=8):  { {  1000_1000}, ...,   {0011_0011},   {0010_0010},   {0001_0001} }
+			// Formato (W=10): { {10000_10000}, ..., {00011_00011}, {00010_00010}, {00001_00001} }
+			data_in[(i-1)*W +: W] = {i[W/2-1:0], i[W/2-1:0]};
+		end
 	end
 
 	// CASOS DE TESTE
@@ -46,7 +53,7 @@ module tb_crossbar_switch;
 		$display("\nTESTE - MAPEAMENTO TOTAL 1 (TODAS AS PORTAS DE ENTRADAS MAPEADAS PARA SAIDAS) COM ZERAGEM PARCIAL APOS UM TEMPO");
 		// TODO (Atenção! Deve haver zeragem imediata "output_enable" de algumas saídas após um tempo)
 
-		$display("\nTESTE - MAPEAMENTO TOTAL 2 (TODAS AS PORTAS DE ENTRADAS MAPEADAS PARA SAIDAS), SEGUIDA POR MAPEAMENTO TOTAL 3, SEGUIDA POR ZERAGEM TOTAL");
+		$display("\nTESTE - MAPEAMENTO TOTAL 2, SEGUIDA POR MAPEAMENTO TOTAL 3, SEGUIDA POR ZERAGEM TOTAL");
 		// TODO (Atenção! Mapeamento total 2, seguida por mapeamento total 3, seguida por zeragem imediata de todas as saídas)
 
 		$display("\nTESTE - MAPEAMENTO PARCIAL 1 (ALGUMAS PORTAS DE ENTRADAS MAPEADAS PARA SAIDAS)");
@@ -55,19 +62,19 @@ module tb_crossbar_switch;
 		$display("\nTESTE - MAPEAMENTO TOTAL INVALIDO 1 (TODAS AS PORTAS DE ENTRADAS MAPEADAS PARA SAIDAS, MAS COMBINACAO NAO SUPORTADA PELO BARREL SHIFTER)");
 		// TODO
 
-		$display("\nTESTE - MAPEAMENTO PARCIAL 2 (ALGUMAS PORTAS DE ENTRADAS MAPEADAS PARA SAIDAS)");
+		$display("\nTESTE - MAPEAMENTO PARCIAL 2");
 		// TODO
 
 		$display("\nTESTE - MAPEAMENTO TOTAL INVALIDO 2 (TODAS AS PORTAS DE ENTRADAS MAPEADAS PARA SAIDAS, MAS COMBINACAO NAO SUPORTADA PELO BARREL SHIFTER)");
 		// TODO
 
-		$display("\nTESTE - MAPEAMENTO TOTAL 4 (TODAS AS PORTAS DE ENTRADAS MAPEADAS PARA SAIDAS)");
+		$display("\nTESTE - MAPEAMENTO TOTAL 4");
 		// TODO
 
 		$display("\nTESTE - MAPEAMENTO PARCIAL INVALIDO (ALGUMAS PORTAS DE ENTRADAS MAPEADAS PARA SAIDAS, MAS COMBINACAO NAO SUPORTADA PELO BARREL SHIFTER)");
 		// TODO
 
-		$display("\nTESTE - MAPEAMENTO TOTAL 5 (TODAS AS PORTAS DE ENTRADAS MAPEADAS PARA SAIDAS)");
+		$display("\nTESTE - MAPEAMENTO TOTAL 5");
 		// TODO
 
 		$display("\nTESTE - MAPEAMENTO COM COLISAO (A MESMA PORTA DE ENTRADA MAPEADA PARA MULTIPLAS SAIDAS)");
