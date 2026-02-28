@@ -13,6 +13,7 @@ module crossbar_switch #(
 );
 
 	wire [N_BITS-1:0] shift;  // Quantidade de deslocamento circular a ser feito pelo barrel-shifter
+	wire [N*W-1:0] data_out_inner;
 
 	// Instanciar módulo de monitoria
 	crossbar_switch_monitor #(.N(N)) monitor (
@@ -26,7 +27,7 @@ module crossbar_switch #(
 	crossbar_switch_barrel_shifter_multiLayer #(.N(N), .W(W)) bs (
 		.data_in(data_in),
 		.shift(shift),
-		.data_out(data_out)
+		.data_out(data_out_inner)
 	);
 
 	// Habilitar saídas (output_enable)
@@ -34,7 +35,7 @@ module crossbar_switch #(
 	generate
 		for(i = 0; i < N; i = i + 1) begin : GEN_OUTPUT_ENABLE
 			assign data_out[i*W +: W] =
-				output_enable[i] ? data_out[i*W +: W] : {W{1'b0}};  // Mux 2x1 com output_enable[i] como seletor
+				output_enable[i] ? data_out_inner[i*W +: W] : {W{1'b0}};  // Mux 2x1 com output_enable[i] como seletor
 		end
 	endgenerate
 
