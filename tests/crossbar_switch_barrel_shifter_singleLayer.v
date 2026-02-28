@@ -1,6 +1,6 @@
 // CROSSBAR SWITCH NXN: BARREL SHIFTER NXN CAMADA ÚNICA COM BARRAMENTO DE W BITS:
 //    * Quantidade de mapeamentos cheios suportados: N;
-//        - Deslocamento à esquerda (com N=4: {3, 2, 1, 0} -> {0, 3, 2, 1} -> {1, 0, 3, 2} -> {2, 1, 0, 3} ).
+//        - Deslocamento à esquerda (com N=4: {3, 2, 1, 0} -> {2, 1, 0, 3} -> {1, 0, 3, 2} -> {0, 3, 2, 1} ).
 //    * Circuito 100% combinacional;
 //    * Quantidade de camadas: 1;
 //        - Quantidade de muxes na camada: N muxes Nx1;

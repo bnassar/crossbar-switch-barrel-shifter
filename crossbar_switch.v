@@ -6,7 +6,7 @@ module crossbar_switch #(
 	localparam N_BITS = $clog2(N)    // Quantidade de bits para representar o valor N
 )(
     input wire [N*W-1:0] data_in,      // MATRIZ ACHATADA: Portas de entrada do switch
-	input wire [N*N_BITS-1:0] route,   // MATRIZ ACHATADA: Rota desejada (saída i deseja a entrada route[i*N_BITS +: N_BITS])
+	input wire [N*N_BITS-1:0] routes,   // MATRIZ ACHATADA: Rotas desejadas (saída i deseja a entrada route[i*N_BITS +: N_BITS])
 	input wire [N-1:0] output_enable,  // Ativadores das portas de saída do switch
 	output wire [N*W-1:0] data_out,    // MATRIZ ACHATADA: Portas de saída do switch
 	output wire mapping_error          // Sinal de erro de mapeamento (mapeamento não suportado pelo Barrel Shifter ou colisão ocorrida)
@@ -16,7 +16,7 @@ module crossbar_switch #(
 
 	// Instanciar módulo de monitoria
 	crossbar_switch_monitor #(.N(N)) monitor (
-		.route(route),
+		.routes(routes),
 		.output_enable(output_enable),
 		.shift(shift),
 		.mapping_error(mapping_error)

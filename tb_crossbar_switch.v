@@ -7,7 +7,7 @@ module tb_crossbar_switch;
 
     reg clk;                     // Clock (somente para o ambiente de teste)
     reg [N*W-1:0] data_in;       // MATRIZ ACHATADA: Portas de entrada do switch
-	reg [N*N_BITS-1:0] route;    // MATRIZ ACHATADA: Rota desejada (saída i deseja a entrada route[i*N_BITS +: N_BITS])
+	reg [N*N_BITS-1:0] routes;   // MATRIZ ACHATADA: Rotas desejadas (saída i deseja a entrada route[i*N_BITS +: N_BITS])
 	reg [N-1:0] output_enable;   // Ativadores das portas de saída do switch
 	wire [N*W-1:0] data_out;     // MATRIZ ACHATADA: Portas de saída do switch
 	wire mapping_error;          // Sinal de erro de mapeamento (mapeamento não suportado pelo Barrel Shifter ou colisão ocorrida)
@@ -15,7 +15,7 @@ module tb_crossbar_switch;
 	// Instância do módulo top-level
     crossbar_switch #(.N(N), .W(W)) DUT (
 		.data_in(data_in),
-		.route(route),
+		.routes(routes),
 		.output_enable(output_enable),
 		.data_out(data_out),
 		.mapping_error(mapping_error)
@@ -23,8 +23,8 @@ module tb_crossbar_switch;
 
 	// Sinais que serão monitorados no console (a cada mudança de valor, é exibido no console da simulação)
 	initial begin
-		$monitor("Tempo: %08t | data_in=%b | route=%b, output_enable=%b, shift=%b | data_out=%b, mapping_error=%b",
-				$time, data_in, route, output_enable, DUT.monitor.shift, data_out, mapping_error);
+		$monitor("Tempo: %08t | data_in=%b | routes=%b, output_enable=%b, shift=%b | data_out=%b, mapping_error=%b",
+				$time, data_in, routes, output_enable, DUT.monitor.shift, data_out, mapping_error);
 	end
 
 	// Inicialização do clock
@@ -41,6 +41,7 @@ module tb_crossbar_switch;
 	// CASOS DE TESTE
 	initial begin
 		$display("TESTE - MAPEAMENTO NULO");
+		// TODO
 
 		$display("\nTESTE - MAPEAMENTO TOTAL 1 (TODAS AS PORTAS DE ENTRADAS MAPEADAS PARA SAIDAS) COM ZERAGEM PARCIAL APOS UM TEMPO");
 		// TODO (Atenção! Deve haver zeragem imediata "output_enable" de algumas saídas após um tempo)

@@ -24,7 +24,7 @@ module crossbar_switch_barrel_shifter_multiLayer #(
 
 	genvar i;
 	generate
-		for(i = 0; i < LAYERS; i = i + 1) begin : GEN_BARRELSHIFTER_LAYER
+		for(i = 0; i < LAYERS; i = i + 1) begin : GEN_BS_LAYER
 			localparam BITS_TO_SHIFT = 2**i * W;            // Quantidade de bits a serem rotacionados para a esquerda
 			localparam BITS_TO_KEEP = N*W - BITS_TO_SHIFT;  // Bits restantes (não rotacionados para a esquerda)
 
