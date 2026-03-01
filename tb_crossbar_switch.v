@@ -50,8 +50,8 @@ module tb_crossbar_switch;
 
 		for (i = 0; i < N; i = i + 1) begin
 			data_in_str = {
-				get_ascii_char(data_in[(   i*W   ) +: W/2]), data_in_str,   // Primeira metade do barramento de data_in[i]
-				get_ascii_char(data_in[(i*W + W/2) +: W/2]), data_in_str    // Segunda metade do barramento de data_in[i]
+				get_ascii_char(data_in[(i*W + W/2) +: W/2]), data_in_str,   // Segunda metade do barramento de data_in[i]
+				get_ascii_char(data_in[(   i*W   ) +: W/2]), data_in_str    // Primeira metade do barramento de data_in[i]
 			};
 
 			if (i < N-1)

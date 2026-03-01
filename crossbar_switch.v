@@ -29,11 +29,6 @@ module crossbar_switch #(
 		.shift(shift),
 		.data_out(data_out_inner)
 	);
-	// crossbar_switch_barrel_shifter_singleLayer #(.N(N), .W(W)) bs (
-	// 	.data_in(data_in),
-	// 	.shift(shift),
-	// 	.data_out(data_out_inner)
-	// );
 
 	// Habilitar saídas (output_enable)
 	genvar i;
