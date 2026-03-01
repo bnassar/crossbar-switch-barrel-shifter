@@ -40,9 +40,9 @@ module crossbar_switch_monitor #(
 			assign shift_candidate[i*N_BITS +: N_BITS] = output_enable[i] ? shifts[i*N_BITS +: N_BITS] : shift_candidate[(i+1)*N_BITS +: N_BITS];
 	    end
 
-		// 4) Para que cada rota routes[i] seja OK: (shift == shifts[i]) ou (output_enable[i] == 0)
+		// 4) Para que cada rota routes[i] seja OK: (shift == shifts[i*N_BITS +: N_BITS]) || (!output_enable[i]);
         for (i = 0; i < N; i = i + 1) begin : GEN_ROUTE_OK
-			assign route_ok[i] = ( shift == shifts[i*N_BITS +: N_BITS] ) | ( ~output_enable[i] );
+			assign route_ok[i] = &( ~(shift ^ shifts[i*N_BITS +: N_BITS])) | ~output_enable[i];
 	    end
     endgenerate
 endmodule
