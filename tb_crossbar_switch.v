@@ -24,8 +24,8 @@ module tb_crossbar_switch;
     );
 
 	// 2) Geração de strings para a função $monitor()
-	//    * Arrays a serem formatados: data_in, routes, output_enable, data_out
-	//    * Cada 8 bits do array "_str" é um caracter ASCII.
+	//    * Vetores a serem formatados: data_in, routes, output_enable, data_out
+	//    * Cada 8 bits do vetor "_str" é um caracter ASCII.
 	localparam ASCII_CHARS = 32;                     // Quantidade de caracteres no mapa ASCII
 	localparam ASCII_IDX_BITS = $clog2(ASCII_CHARS); // Quantidade de bits do índice do mapa ASCII
 
@@ -63,11 +63,11 @@ module tb_crossbar_switch;
 	reg [(N*8+(N-1)*8)-1:0] routes_str;
 	// TODO
 
-	// 2.2) output_enable -> output_enable_str
+	// 2.3) output_enable -> output_enable_str
 	reg [(N*8+(N-1)*8)-1:0] output_enable_str;
 	// TODO
 
-	// 2.2) data_out -> data_out_str
+	// 2.4) data_out -> data_out_str
 	reg [(N*16+(N-1)*8)-1:0] data_out_str;
 	// TODO
 
