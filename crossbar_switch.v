@@ -34,8 +34,10 @@ module crossbar_switch #(
 	genvar i;
 	generate
 		for(i = 0; i < N; i = i + 1) begin : GEN_OUTPUT_ENABLE
-			assign data_out[i*W +: W] =
-				output_enable[i] ? data_out_inner[i*W +: W] : {W{1'b0}};  // Mux 2x1 com output_enable[i] como seletor
+			assign data_out[i*W +: W] =     // Mux 2x1 com output_enable[i] como seletor
+				output_enable[i] ?
+				data_out_inner[i*W +: W] :
+				{W{1'b0}};
 		end
 	endgenerate
 
