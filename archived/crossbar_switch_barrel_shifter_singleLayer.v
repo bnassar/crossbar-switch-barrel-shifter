@@ -4,7 +4,7 @@
 //    * Circuito 100% combinacional;
 //    * Quantidade de camadas: 1 (CROSSBAR SWITCH TRADICIONAL);
 //        - Quantidade de muxes na camada: N muxes Nx1;
-//    * Fios com potencial de interseção: N²*W = O(N²*W);
+//    * Fios com potencial de interseção: N²*W-2 = O(N²*W);
 //    * Atraso de propagação: O(1);
 //    * Fan-out dos buffers de entrada: N;
 //    * Conversor de código:

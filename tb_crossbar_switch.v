@@ -1,4 +1,4 @@
-`timescale 1ns / 1ps
+`timescale 1ns / 1ns
 
 module tb_crossbar_switch;
 	localparam N = 4;               // Quantidade de portas de entrada do switch. IMPORTANTE: (N = 2^k) e (2 <= N <= 32) para ESSA TESTBENCH
@@ -25,11 +25,11 @@ module tb_crossbar_switch;
 
 	// 2) Sinais que serão monitorados no console (a cada mudança de valor, é exibido no console da simulação)
 	// initial begin
-	// 	$monitor("Tempo: %08t | data_in: %0b | routes: %0b, output_enable: %0b, shift: %0d(d) | data_out: %0b, mapping_error: %0b",
+	// 	$monitor("Tempo: %04t ns | data_in: %0b | routes: %0b, output_enable: %0b, shift: %0d(d) | data_out: %0b, mapping_error: %0b",
 	// 			$time, data_in, routes, output_enable, DUT.shift, data_out, mapping_error);
 	// end
 	initial begin
-		$monitor("Tempo: %08t | data_in: %0s | routes: %0s, output_enable: %0s(b), shift: %0d(d) | data_out: %0s, mapping_error: %0b(b)",
+		$monitor("Tempo: %04t ns | data_in: %0s | routes: %0s, output_enable: %0s(b), shift: %0d(d) | data_out: %0s, mapping_error: %0b(b)",
 				$time, data_in_str, routes_str, output_enable_str, DUT.shift, data_out_str, mapping_error);
 	end
 
@@ -51,20 +51,24 @@ module tb_crossbar_switch;
 			data_in[i*W +: W] = {i[W/2-1:0], i[W/2-1:0]};
 		end
 
-		$display(">>> CROSSBAR SWITCH NxN BARREL SHIFTER MULTI-CAMADAS (N->%0d; W->%0d) <<<", N, W);
+		$display("\n>>> CROSSBAR SWITCH NxN BARREL SHIFTER MULTI-CAMADAS (N=%0d; W=%0d) <<<", N, W);
 
-		// $display("\nTESTE - MAPEAMENTO NULO");
-		// // TODO (Atenção! Deve haver zeragem imediata "output_enable" de algumas saídas após um tempo)
-		// // #8;
-
-		$display("\nTESTE - MAPEAMENTO TOTAL 1 (TODAS AS PORTAS DE ENTRADAS MAPEADAS PARA SAIDAS) COM ZERAGEM PARCIAL APOS UM TEMPO");
+		$display("\nTESTE 1 - MAPEAMENTO NULO (TODAS AS SAIDAS DESABILITADAS)");
 		for (i = 0; i < N; i = i +1) begin
 			routes[i*N_BITS +: N_BITS] = i[N_BITS-1:0];
-			output_enable[i] = 1'b1;
+			output_enable[i] = 1'b0;
 		end
-		#8;
+		#4;
 
-		// $display("\nTESTE - MAPEAMENTO TOTAL 2, SEGUIDA POR MAPEAMENTO TOTAL 3, SEGUIDA POR ZERAGEM TOTAL");
+		$display("\nTESTE 2 - MAPEAMENTO TOTAL 1 (TODAS AS PORTAS DE ENTRADAS MAPEADAS PARA SAIDAS) COM ZERAGEM PARCIAL APOS UM TEMPO");
+		output_enable = { (N){1'b1} };
+		#4;
+		for (i = 0; i < N; i = i +1) begin
+			if (i[0]) output_enable[i] = 1'b0; // Zeragem de índices ímpar
+		end
+		#4;
+
+		$display("\nTESTE - MAPEAMENTO TOTAL 2, SEGUIDA POR MAPEAMENTO TOTAL 3, SEGUIDA POR ZERAGEM TOTAL");
 		// // TODO (Atenção! Mapeamento total 2, seguida por mapeamento total 3, seguida por zeragem imediata de todas as saídas)
 		// // #8;
 		//
