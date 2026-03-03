@@ -16,7 +16,7 @@ module crossbar_switch_monitor #(
 	wire [N-1:0] route_ok;                    // Registrador de conformidade (se route_ok[i]==1, então shifts[i]==shift ou então routes[i] está desabilitada)
 
 	assign shift_candidate[N*N_BITS +: N_BITS] = {N_BITS{1'b0}};  // Caso nenhum output_enable esteja ativo, o valor padrão para o shift é "0"
-	assign shift = shift_candidate[0];
+	assign shift = shift_candidate[0 +: N_BITS];
 	assign mapping_error = ~(&route_ok);  // Se todas rotas estiverem OK, então não há erro de mapeamento
 
     genvar i;

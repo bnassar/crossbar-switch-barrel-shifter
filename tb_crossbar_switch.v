@@ -25,11 +25,11 @@ module tb_crossbar_switch;
 
 	// 2) Sinais que serão monitorados no console (a cada mudança de valor, é exibido no console da simulação)
 	// initial begin
-	// 	$monitor("Tempo: %04t ns | data_in: %0b | routes: %0b, output_enable: %0b, shift: %0d(d) | data_out: %0b, mapping_error: %0b",
+	// 	$monitor("Tempo: %04tns | data_in: %0b | routes: %0b, output_enable: %0b, shift: %0d(d) | data_out: %0b, mapping_error: %0b",
 	// 			$time, data_in, routes, output_enable, DUT.shift, data_out, mapping_error);
 	// end
 	initial begin
-		$monitor("Tempo: %04t ns | data_in: %0s | routes: %0s, output_enable: %0s(b), shift: %0d(d) | data_out: %0s, mapping_error: %0b(b)",
+		$monitor("Tempo: %04tns | data_in: %0s | routes: %0s, output_enable: %0s(b), shift: %0d(d) | data_out: %0s, mapping_error: %0b(b)",
 				$time, data_in_str, routes_str, output_enable_str, DUT.shift, data_out_str, mapping_error);
 	end
 
@@ -39,7 +39,19 @@ module tb_crossbar_switch;
 		forever #1 clk = ~clk;
 	end
 
-	// 4) CASOS DE TESTE / Geração de data_in, routes, output_enable
+	// 4) Geração da rota rotacionada (será a matriz "routes" a ser repassada para o DUT)
+	function [N*N_BITS-1:0] rotate_routes;
+		input [N*N_BITS-1:0] routes_to_rotate;
+		input [N_BITS-1:0] shift_inner;
+
+		begin
+			rotate_routes = ( routes_to_rotate << (shift_inner*N_BITS) ) |
+								( routes_to_rotate >> ((N-shift_inner)*N_BITS) ); // Rotação à esquerda
+		end
+	endfunction
+
+	// 5) CASOS DE TESTE / Geração de data_in, routes, output_enable
+	reg [N*N_BITS-1:0] base_routes; // MATRIZ ACHATADA: Rotas base {N, ..., 2, 1, 0}
 	reg [N_BITS-1:0] shift;
 
 	initial begin
@@ -51,26 +63,40 @@ module tb_crossbar_switch;
 			data_in[i*W +: W] = {i[W/2-1:0], i[W/2-1:0]};
 		end
 
+		// Geração de base_routes
+		for (i = 0; i < N; i = i +1) begin
+			base_routes[i*N_BITS +: N_BITS] = i[N_BITS-1:0];
+		end
+
+		shift = 0;
+
 		$display("\n>>> CROSSBAR SWITCH NxN BARREL SHIFTER MULTI-CAMADAS (N=%0d; W=%0d) <<<", N, W);
 
 		$display("\nTESTE 1 - MAPEAMENTO NULO (TODAS AS SAIDAS DESABILITADAS)");
-		for (i = 0; i < N; i = i +1) begin
-			routes[i*N_BITS +: N_BITS] = i[N_BITS-1:0];
-			output_enable[i] = 1'b0;
-		end
+		routes = base_routes;
+		output_enable = { (N){1'b0} };
 		#4;
 
 		$display("\nTESTE 2 - MAPEAMENTO TOTAL 1 (TODAS AS PORTAS DE ENTRADAS MAPEADAS PARA SAIDAS) COM ZERAGEM PARCIAL APOS UM TEMPO");
 		output_enable = { (N){1'b1} };
 		#4;
+		// Zeragem de índices ímpar
 		for (i = 0; i < N; i = i +1) begin
-			if (i[0]) output_enable[i] = 1'b0; // Zeragem de índices ímpar
+			if (i[0]) output_enable[i] = 1'b0;
 		end
 		#4;
 
-		$display("\nTESTE - MAPEAMENTO TOTAL 2, SEGUIDA POR MAPEAMENTO TOTAL 3, SEGUIDA POR ZERAGEM TOTAL");
-		// // TODO (Atenção! Mapeamento total 2, seguida por mapeamento total 3, seguida por zeragem imediata de todas as saídas)
-		// // #8;
+		$display("\nTESTE 3 - MAPEAMENTO TOTAL 2, SEGUIDA POR MAPEAMENTO TOTAL 3, SEGUIDA POR ZERAGEM TOTAL");
+		output_enable = { (N){1'b1} };
+		shift = 1;
+		routes = rotate_routes(base_routes, shift);
+		#4;
+		shift = 2;
+		routes = rotate_routes(base_routes, shift);
+		#4;
+		output_enable = { (N){1'b0} };
+		#4;
+
 		//
 		// $display("\nTESTE - MAPEAMENTO PARCIAL 1 (ALGUMAS PORTAS DE ENTRADAS MAPEADAS PARA SAIDAS)");
 		// // TODO
@@ -114,30 +140,32 @@ module tb_crossbar_switch;
 	end
 
 	// // 6) Auto-checagem do comportamento do circuito
-	// reg [N*W-1:0] data_in_rotated;
-	// reg [N*W-1:0] mask;
-	// reg output_matches_shiftedInput;
+	// task self_check;
+	// 	reg [N*W-1:0] data_in_rotated;
+	// 	reg [N*W-1:0] mask;
+	// 	reg output_matches_shiftedInput;
 	//
-	// always @(*) begin
-	// 	shift = DUT.shift;
-	// 	data_in_rotated = (data_in << (shift*W)) | (data_in >> (N*W - shift*W)); // Rotação à esquerda
+	// 	begin
+	// 		data_in_rotated = ( data_in << (shift*W) ) | ( data_in >> ((N-shift)*W) ); // Rotação à esquerda
 	//
-	// 	// Geração da máscara a partir do output_enable (um "output_enable de barramento W")
-	// 	for (i = 0; i < N; i = i + 1) begin
-	// 		mask[i*W +: W] = {W{output_enable[i]}};
+	// 		// Geração da máscara a partir do output_enable (um "output_enable de barramento W")
+	// 		for (i = 0; i < N; i = i + 1) begin
+	// 			mask[i*W +: W] = {W{output_enable[i]}};
+	// 		end
+	//
+	// 		// Comparação da saída do DUT com a entrada artificialmente rotacionada, usando "output_enable" como máscara
+	// 		output_matches_shiftedInput = &(~(data_out ^ data_in_rotated) | ~mask);
+	//
+	// 		// Checagem de comportamento incorreto do circuito
+	// 		if ( (output_matches_shiftedInput && mapping_error)
+	// 			|| (!output_matches_shiftedInput && !mapping_error)
+	// 			|| (shift !== DUT.shift) )
+	// 		begin
+	// 			$display("    >> Self-check: FAIL. Shift: %d", shift);
+	// 		end
 	// 	end
-	//
-	// 	// Comparação da saída com a entrada artificialmente rotacionada, usando "output_enable" como máscara
-	// 	output_matches_shiftedInput = &(~(data_out ^ data_in_rotated) | ~mask);
-	//
-	// 	// Checagem de comportamento incorreto do circuito
-	// 	if (output_matches_shiftedInput && mapping_error) begin
-	// 		$error(">>>>> FUNCIONAMENTO INCORRETO!!");
-	// 	end else if (!output_matches_shiftedInput && !mapping_error) begin
-	// 		$error(">>>>> FUNCIONAMENTO INCORRETO!!");
-	// 	end
-	// end
-	//
+	// endtask
+
 	// 7) Geração de strings para a função $monitor()
 	//    * Vetores a serem formatados: data_in, routes, output_enable, data_out
 	//    * Cada 8 bits do vetor "_str" é um caracter ASCII.
