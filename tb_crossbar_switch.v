@@ -77,7 +77,7 @@ module tb_crossbar_switch;
 		output_enable = { (N){1'b0} };
 		#4;
 
-		$display("\nTESTE 2 - MAPEAMENTO TOTAL 1 (TODAS AS PORTAS DE ENTRADAS MAPEADAS PARA SAIDAS) COM ZERAGEM PARCIAL APOS UM TEMPO");
+		$display("\nTESTE 2 - MAPEAMENTO TOTAL 1 COM ZERAGEM PARCIAL APOS UM TEMPO");
 		output_enable = { (N){1'b1} };
 		#4;
 		// Zeragem de índices ímpar
@@ -91,7 +91,7 @@ module tb_crossbar_switch;
 		shift = 1;
 		routes = rotate_routes(base_routes, shift);
 		#4;
-		shift = 2;
+		shift = N/2;
 		routes = rotate_routes(base_routes, shift);
 		#4;
 		output_enable = { (N){1'b0} };
@@ -139,34 +139,7 @@ module tb_crossbar_switch;
 		$stop;
 	end
 
-	// // 6) Auto-checagem do comportamento do circuito
-	// task self_check;
-	// 	reg [N*W-1:0] data_in_rotated;
-	// 	reg [N*W-1:0] mask;
-	// 	reg output_matches_shiftedInput;
-	//
-	// 	begin
-	// 		data_in_rotated = ( data_in << (shift*W) ) | ( data_in >> ((N-shift)*W) ); // Rotação à esquerda
-	//
-	// 		// Geração da máscara a partir do output_enable (um "output_enable de barramento W")
-	// 		for (i = 0; i < N; i = i + 1) begin
-	// 			mask[i*W +: W] = {W{output_enable[i]}};
-	// 		end
-	//
-	// 		// Comparação da saída do DUT com a entrada artificialmente rotacionada, usando "output_enable" como máscara
-	// 		output_matches_shiftedInput = &(~(data_out ^ data_in_rotated) | ~mask);
-	//
-	// 		// Checagem de comportamento incorreto do circuito
-	// 		if ( (output_matches_shiftedInput && mapping_error)
-	// 			|| (!output_matches_shiftedInput && !mapping_error)
-	// 			|| (shift !== DUT.shift) )
-	// 		begin
-	// 			$display("    >> Self-check: FAIL. Shift: %d", shift);
-	// 		end
-	// 	end
-	// endtask
-
-	// 7) Geração de strings para a função $monitor()
+	// 6) Geração de strings para a função $monitor()
 	//    * Vetores a serem formatados: data_in, routes, output_enable, data_out
 	//    * Cada 8 bits do vetor "_str" é um caracter ASCII.
 	localparam ASCII_CHARS = 32;                     // Quantidade de caracteres no mapa ASCII
@@ -184,7 +157,7 @@ module tb_crossbar_switch;
 		end
 	endfunction
 
-	// 7.1) data_in -> data_in_str
+	// 6.1) data_in -> data_in_str
 	//      - Formato da string: "..._BB_AA_99_..._11_00", onde data_in[0]=00, data_in[1]=11, ..., data_in[10]=AA, ...
 	//      - Quantidade de bits: [(N) portas * (8+8) bits] + [(N-1) separadores * (8) bits]
 	reg [(N*16 + (N-1)*8)-1:0] data_in_str;
@@ -207,7 +180,7 @@ module tb_crossbar_switch;
 		end
 	end
 
-	// 7.2) routes -> routes_str
+	// 6.2) routes -> routes_str
 	//      - Formato da string: "..._B_A_9_..._1_0", onde routes[0]=0, routes[1]=1, ..., routes[10]=A, ...
 	//      - Quantidade de bits: [(N) portas * (8) bits] + [(N-1) separadores * (8) bits]
 	reg [(N*8+(N-1)*8)-1:0] routes_str;
@@ -227,7 +200,7 @@ module tb_crossbar_switch;
 		end
 	end
 
-	// 7.3) output_enable -> output_enable_str
+	// 6.3) output_enable -> output_enable_str
 	//      - Formato da string (exemplo): "..._0_1_0_..._1_1"
 	//      - Quantidade de bits: [(N) portas * (8) bits] + [(N-1) separadores * (8) bits]
 	reg [(N*8+(N-1)*8)-1:0] output_enable_str;
@@ -247,7 +220,7 @@ module tb_crossbar_switch;
 		end
 	end
 
-	// 7.4) data_out -> data_out_str
+	// 6.4) data_out -> data_out_str
 	//      - Formato da string: "..._BB_AA_99_..._11_00", onde data_out[0]=00, data_out[1]=11, ..., data_out[10]=AA, ...
 	//      - Quantidade de bits: [(N) portas * (8+8) bits] + [(N-1) separadores * (8) bits]
 	reg [(N*16+(N-1)*8)-1:0] data_out_str;
