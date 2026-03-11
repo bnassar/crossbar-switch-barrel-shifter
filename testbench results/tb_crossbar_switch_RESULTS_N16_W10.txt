@@ -1,0 +1,65 @@
+=== CROSSBAR SWITCH BARREL SHIFTER NxN COM BARRAMENTO W (N=16, W=10), DESLOCAMENTO A ESQUERDA ===
+
+TESTE 1 - MAPEAMENTO TOTAL 1, SEGUIDA POR MAPEAMENTO PARCIAL 1 (ALGUMAS PORTAS DE ENTRADAS MAPEADAS PARA SAIDAS)
+Tempo:  0ns | routes: {F.E.D.C.B.A.9.8.7.6.5.4.3.2.1.0}, output_enable: {1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1}
+   >> data_in:  {FF.EE.DD.CC.BB.AA.99.88.77.66.55.44.33.22.11.00}
+   >> data_out: {FF.EE.DD.CC.BB.AA.99.88.77.66.55.44.33.22.11.00} (shift: 0)
+   >> mapping_error: 0
+Tempo:  4ns | routes: {F.E.D.C.B.A.9.8.7.6.5.4.3.2.1.0}, output_enable: {0.1.0.1.0.1.0.1.0.1.0.1.0.1.0.1}
+   >> data_in:  {FF.EE.DD.CC.BB.AA.99.88.77.66.55.44.33.22.11.00}
+   >> data_out: {00.EE.00.CC.00.AA.00.88.00.66.00.44.00.22.00.00} (shift: 0)
+   >> mapping_error: 0
+
+TESTE 2 - MAPEAMENTO TOTAL 2, SEGUIDA POR MAPEAMENTO TOTAL 3, SEGUIDA POR MAPEAMENTO DESATIVADO
+Tempo:  8ns | routes: {E.D.C.B.A.9.8.7.6.5.4.3.2.1.0.F}, output_enable: {1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1}
+   >> data_in:  {FF.EE.DD.CC.BB.AA.99.88.77.66.55.44.33.22.11.00}
+   >> data_out: {EE.DD.CC.BB.AA.99.88.77.66.55.44.33.22.11.00.FF} (shift: 1)
+   >> mapping_error: 0
+Tempo: 12ns | routes: {7.6.5.4.3.2.1.0.F.E.D.C.B.A.9.8}, output_enable: {1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1}
+   >> data_in:  {FF.EE.DD.CC.BB.AA.99.88.77.66.55.44.33.22.11.00}
+   >> data_out: {77.66.55.44.33.22.11.00.FF.EE.DD.CC.BB.AA.99.88} (shift: 8)
+   >> mapping_error: 0
+Tempo: 16ns | routes: {7.6.5.4.3.2.1.0.F.E.D.C.B.A.9.8}, output_enable: {0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0}
+   >> data_in:  {FF.EE.DD.CC.BB.AA.99.88.77.66.55.44.33.22.11.00}
+   >> data_out: {00.00.00.00.00.00.00.00.00.00.00.00.00.00.00.00} (shift: 0)
+   >> mapping_error: 0
+
+TESTE 3 - MAPEAMENTO TOTAL INVALIDO 1 (TODAS AS PORTAS DE ENTRADAS MAPEADAS PARA SAIDAS, MAS COMBINACAO NAO SUPORTADA PELO BARREL SHIFTER)
+Tempo: 20ns | routes: {0.1.2.3.4.5.6.7.8.9.A.B.C.D.E.F}, output_enable: {1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1}
+   >> data_in:  {FF.EE.DD.CC.BB.AA.99.88.77.66.55.44.33.22.11.00}
+   >> data_out: {EE.DD.CC.BB.AA.99.88.77.66.55.44.33.22.11.00.FF} (shift: 1)
+   >> mapping_error: 1
+
+TESTE 4 - MAPEAMENTO TOTAL INVALIDO 2, SEGUIDA POR MAPEAMENTO PARCIAL INVALIDO 1, SEGUIDA POR MAPEAMENTO DESATIVADO
+Tempo: 24ns | routes: {0.E.D.C.B.A.9.8.7.6.5.4.3.2.1.F}, output_enable: {1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1}
+   >> data_in:  {FF.EE.DD.CC.BB.AA.99.88.77.66.55.44.33.22.11.00}
+   >> data_out: {EE.DD.CC.BB.AA.99.88.77.66.55.44.33.22.11.00.FF} (shift: 1)
+   >> mapping_error: 1
+Tempo: 28ns | routes: {0.E.D.C.B.A.9.8.7.6.5.4.3.2.1.F}, output_enable: {0.1.0.1.0.1.0.1.0.1.0.1.0.1.0.1}
+   >> data_in:  {FF.EE.DD.CC.BB.AA.99.88.77.66.55.44.33.22.11.00}
+   >> data_out: {00.DD.00.BB.00.99.00.77.00.55.00.33.00.11.00.FF} (shift: 1)
+   >> mapping_error: 1
+Tempo: 32ns | routes: {0.E.D.C.B.A.9.8.7.6.5.4.3.2.1.F}, output_enable: {0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0}
+   >> data_in:  {FF.EE.DD.CC.BB.AA.99.88.77.66.55.44.33.22.11.00}
+   >> data_out: {00.00.00.00.00.00.00.00.00.00.00.00.00.00.00.00} (shift: 0)
+   >> mapping_error: 0
+
+TESTE 5 - MAPEAMENTO TOTAL 4
+Tempo: 36ns | routes: {0.F.E.D.C.B.A.9.8.7.6.5.4.3.2.1}, output_enable: {1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1}
+   >> data_in:  {FF.EE.DD.CC.BB.AA.99.88.77.66.55.44.33.22.11.00}
+   >> data_out: {00.FF.EE.DD.CC.BB.AA.99.88.77.66.55.44.33.22.11} (shift: 15)
+   >> mapping_error: 0
+
+TESTE 6 - MAPEAMENTO COM COLISAO (A MESMA PORTA DE ENTRADA MAPEADA PARA MULTIPLAS SAIDAS)
+Tempo: 40ns | routes: {1.E.D.C.B.A.9.8.7.6.5.4.3.2.1.0}, output_enable: {1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1}
+   >> data_in:  {FF.EE.DD.CC.BB.AA.99.88.77.66.55.44.33.22.11.00}
+   >> data_out: {FF.EE.DD.CC.BB.AA.99.88.77.66.55.44.33.22.11.00} (shift: 0)
+   >> mapping_error: 1
+
+TESTE 7 - MAPEAMENTO COM FALSA COLISAO (A MESMA PORTA DE ENTRADA MAPEADA PARA MULTIPLAS SAIDAS, MAS APENAS 1 DELAS HABILITADA)
+Tempo: 44ns | routes: {1.E.D.C.B.A.9.8.7.6.5.4.3.2.1.0}, output_enable: {0.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1}
+   >> data_in:  {FF.EE.DD.CC.BB.AA.99.88.77.66.55.44.33.22.11.00}
+   >> data_out: {00.EE.DD.CC.BB.AA.99.88.77.66.55.44.33.22.11.00} (shift: 0)
+   >> mapping_error: 0
+
+FIM TESTES

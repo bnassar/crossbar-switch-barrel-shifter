@@ -1,8 +1,8 @@
 `timescale 1ns / 1ns
 
 module tb_crossbar_switch;
-	localparam N = 4;               // Quantidade de portas de entrada do switch. IMPORTANTE: (N = 2^k) e (2 <= N <= 32) para ESSA TESTBENCH
-	localparam W = 4;               // Tamanho do barramento de cada porta do switch. IMPORTANTE: (W = 2*i) e (2 <= W <= 10) e (2^(W/2)>=N) para ESSA TESTBENCH
+	localparam N = 8;               // Quantidade de portas de entrada do switch. IMPORTANTE: (N = 2^k) e (2 <= N <= 32) para ESSA TESTBENCH
+	localparam W = 8;               // Tamanho do barramento de cada porta do switch. IMPORTANTE: (W = 2*i) e (2 <= W <= 10) e (2^(W/2)>=N) para ESSA TESTBENCH
 	localparam N_BITS = $clog2(N);  // Quantidade de bits para representar o valor N
 
     reg clk;                     // Clock (somente para o ambiente de teste)
