@@ -50,8 +50,8 @@ endmodule
 //       ou
 //    2) O parâmetro N do crossbar é alto.
 //
-// Nestes casos, uma abordagem mais adequada seria utilizar um crossbar switch barrel-shifter multi-camadas
-// com cada camada em pipeline com um flip-flop do tipo D. Tal abordagem resolveria o problema de sincronização
+// Nestes casos, pode ser necessário implementar o crossbar switch barrel-shifter multi-camadas
+// em pipeline (cascata) com um ou mais flip-flops do tipo D. Tal abordagem mitigaria o problema de sincronização
 // entre o circuito externo e o crossbar switch, mas traria as seguintes consequências:
 //    * Aumento da área utilizada no switch (portanto, aumento dos custos);
 //    * Aumento do atraso de propagação.

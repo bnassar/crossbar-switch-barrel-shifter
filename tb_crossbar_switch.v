@@ -13,6 +13,7 @@ module tb_crossbar_switch;
 	wire mapping_error;          // Sinal de erro de mapeamento (mapeamento não suportado pelo Barrel Shifter ou colisão ocorrida)
 
 	integer i; // Int para loops for
+	integer j; // Int auxiliar
 
 	// 1) Instância do módulo top-level
     crossbar_switch #(.N(N), .W(W)) DUT (
@@ -24,13 +25,9 @@ module tb_crossbar_switch;
     );
 
 	// 2) Sinais que serão monitorados no console (a cada mudança de valor, é exibido no console da simulação)
-	// initial begin
-	// 	$monitor("Tempo: %04tns | data_in: %0b | routes: %0b, output_enable: %0b, shift: %0d(d) | data_out: %0b, mapping_error: %0b",
-	// 			$time, data_in, routes, output_enable, DUT.shift, data_out, mapping_error);
-	// end
 	initial begin
-		$monitor("Tempo: %04tns | data_in: %0s | routes: %0s, output_enable: %0s(b), shift: %0d(d) | data_out: %0s, mapping_error: %0b(b)",
-				$time, data_in_str, routes_str, output_enable_str, DUT.shift, data_out_str, mapping_error);
+		$monitor("Tempo: %02tns | routes: {%0s}, output_enable: {%0s}\n   >> data_in:  {%0s}\n   >> data_out: {%0s} (shift: %0d)\n   >> mapping_error: %0b",
+				$time, routes_str, output_enable_str, data_in_str, data_out_str, DUT.shift, mapping_error);
 	end
 
 	// 3) Inicialização do clock (somente para o ambiente de teste)
@@ -64,20 +61,14 @@ module tb_crossbar_switch;
 		end
 
 		// Geração de base_routes
-		for (i = 0; i < N; i = i +1) begin
+		for (i = 0; i < N; i = i + 1) begin
 			base_routes[i*N_BITS +: N_BITS] = i[N_BITS-1:0];
 		end
 
 		shift = 0;
 
-		$display("\n>>> CROSSBAR SWITCH NxN BARREL SHIFTER MULTI-CAMADAS (N=%0d; W=%0d) <<<", N, W);
-
-		$display("\nTESTE 1 - MAPEAMENTO NULO (TODAS AS SAIDAS DESABILITADAS)");
+		$display("\nTESTE 1 - MAPEAMENTO TOTAL 1, SEGUIDA POR MAPEAMENTO PARCIAL 1 (ALGUMAS PORTAS DE ENTRADAS MAPEADAS PARA SAIDAS)");
 		routes = base_routes;
-		output_enable = { (N){1'b0} };
-		#4;
-
-		$display("\nTESTE 2 - MAPEAMENTO TOTAL 1 COM ZERAGEM PARCIAL APOS UM TEMPO");
 		output_enable = { (N){1'b1} };
 		#4;
 		// Zeragem de índices ímpar
@@ -86,7 +77,7 @@ module tb_crossbar_switch;
 		end
 		#4;
 
-		$display("\nTESTE 3 - MAPEAMENTO TOTAL 2, SEGUIDA POR MAPEAMENTO TOTAL 3, SEGUIDA POR ZERAGEM TOTAL");
+		$display("\nTESTE 3 - MAPEAMENTO TOTAL 2, SEGUIDA POR MAPEAMENTO TOTAL 3, SEGUIDA POR MAPEAMENTO DESATIVADO");
 		output_enable = { (N){1'b1} };
 		shift = 1;
 		routes = rotate_routes(base_routes, shift);
@@ -97,30 +88,26 @@ module tb_crossbar_switch;
 		output_enable = { (N){1'b0} };
 		#4;
 
-		//
-		// $display("\nTESTE - MAPEAMENTO PARCIAL 1 (ALGUMAS PORTAS DE ENTRADAS MAPEADAS PARA SAIDAS)");
-		// // TODO
-		// // #8;
-		//
-		// $display("\nTESTE - MAPEAMENTO TOTAL INVALIDO 1 (TODAS AS PORTAS DE ENTRADAS MAPEADAS PARA SAIDAS, MAS COMBINACAO NAO SUPORTADA PELO BARREL SHIFTER)");
-		// // TODO
-		// // #8;
-		//
-		// $display("\nTESTE - MAPEAMENTO PARCIAL 2");
-		// // TODO
-		// // #8;
-		//
+		$display("\nTESTE 4 - MAPEAMENTO TOTAL INVALIDO 1 (TODAS AS PORTAS DE ENTRADAS MAPEADAS PARA SAIDAS, MAS COMBINACAO NAO SUPORTADA PELO BARREL SHIFTER)");
+		output_enable = { (N){1'b1} };
+		j = N-1;
+		for (i = 0; i < N; i = i + 1) begin
+			routes[i*N_BITS +: N_BITS] = j[N_BITS-1:0];
+			j = j - 1;
+		end
+		#4;
+
 		// $display("\nTESTE - MAPEAMENTO TOTAL INVALIDO 2 (TODAS AS PORTAS DE ENTRADAS MAPEADAS PARA SAIDAS, MAS COMBINACAO NAO SUPORTADA PELO BARREL SHIFTER)");
-		// // TODO
-		// // #8;
-		//
+		// TODO
+		// #4;
+
 		// $display("\nTESTE - MAPEAMENTO TOTAL 4");
 		// // TODO
-		// // #8;
+		// // #4;
 		//
 		// $display("\nTESTE - MAPEAMENTO PARCIAL INVALIDO (ALGUMAS PORTAS DE ENTRADAS MAPEADAS PARA SAIDAS, MAS COMBINACAO NAO SUPORTADA PELO BARREL SHIFTER)");
 		// // TODO
-		// // #8;
+		// // #4;
 		//
 		// $display("\nTESTE - MAPEAMENTO TOTAL 5");
 		// // TODO
@@ -131,7 +118,6 @@ module tb_crossbar_switch;
 		// // #8;
 		//
 		// $display("\nTESTE - MAPEAMENTO COM FALSA COLISAO (A MESMA PORTA DE ENTRADA MAPEADA PARA MULTIPLAS SAIDAS, MAS APENAS 1 DELAS HABILITADA)");
-		// // TODO (Atenção! Dentre as saídas requisitando a mesma entrada, apenas 1 delas deve estar com "output_enable = 1")
 		// // #8;
 
 		$display("");
@@ -174,7 +160,7 @@ module tb_crossbar_switch;
 			byte_idx = byte_idx + 8;
 
 			if (i != N-1) begin
-				data_in_str[byte_idx +: 8] = "_"; // Separador
+				data_in_str[byte_idx +: 8] = "."; // Separador
 				byte_idx = byte_idx + 8;
 			end
 		end
@@ -194,7 +180,7 @@ module tb_crossbar_switch;
 			byte_idx = byte_idx + 8;
 
 			if (i != N-1) begin
-				routes_str[byte_idx +: 8] = "_"; // Separador
+				routes_str[byte_idx +: 8] = "."; // Separador
 				byte_idx = byte_idx + 8;
 			end
 		end
@@ -214,7 +200,7 @@ module tb_crossbar_switch;
 			byte_idx = byte_idx + 8;
 
 			if (i != N-1) begin
-				output_enable_str[byte_idx +: 8] = "_"; // Separador
+				output_enable_str[byte_idx +: 8] = "."; // Separador
 				byte_idx = byte_idx + 8;
 			end
 		end
@@ -237,18 +223,10 @@ module tb_crossbar_switch;
 			byte_idx = byte_idx + 8;
 
 			if (i != N-1) begin
-				data_out_str[byte_idx +: 8] = "_"; // Separador
+				data_out_str[byte_idx +: 8] = "."; // Separador
 				byte_idx = byte_idx + 8;
 			end
 		end
 	end
-
-	// // DEPURAÇÃO (UTILIZAR PARA TESTES, CASO NECESSÁRIO)
-	// // Exemplo de uso:
-	// always @(VAR1, VAR2) begin
-	// 	// COMANDO PARA DEPURAÇÃO (APARECE NO TERMINAL). SÓ PODE SER USADO EM BLOCOS PROCESSUAIS.
-	// 	// Utilizar nos módulos, caso necessário
-	// 	$display("Debugging >> Variavel1=%b, Variavel2=%b", VAR1, VAR2);
-	// end
 
 endmodule

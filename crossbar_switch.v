@@ -42,3 +42,13 @@ module crossbar_switch #(
 	endgenerate
 
 endmodule
+
+// OBS.:
+// Ao utilizar output_enable, este crossbar switch barrel shifter também pode funcionar como um "shift register combinacional".
+// Portanto, as aplicações desse projeto são variadas:
+//   * Um simples switch de roteamento circular (N possibilidades de rotas válidas);
+//   * Um rotacionador de vetor de dados, útil em algoritmos de hashing (como SHA e MD5) e algoritmos de criptografia (como AES);
+//   * Funcionando como um shift register combinacional, é capaz de deslocar todos os bits em apenas um ou alguns ciclos de clock (mais caro, mas muito mais rápido
+//      do que shift registers convencionais, que deslocam apenas um bit por ciclo de clock). Útil em DSPs de alto desempenho, que realizam em operações como:
+//      - Multiplicador Acumulador (Shift-Add);
+//      - Operações com Ponto Flutuante (soma de mantissas alinhadas).
