@@ -97,9 +97,19 @@ module tb_crossbar_switch;
 		end
 		#4;
 
-		// $display("\nTESTE - MAPEAMENTO TOTAL INVALIDO 2 (TODAS AS PORTAS DE ENTRADAS MAPEADAS PARA SAIDAS, MAS COMBINACAO NAO SUPORTADA PELO BARREL SHIFTER)");
-		// TODO
-		// #4;
+		$display("\nTESTE - MAPEAMENTO TOTAL INVALIDO 2, SEGUIDA POR MAPEAMENTO PARCIAL INVALIDO 1, SEGUIDA POR MAPEAMENTO DESATIVADO");
+		shift = 1;
+		routes = base_routes;
+		routes[(N-1)*N_BITS +: N_BITS] = base_routes[0 +: N_BITS];
+		routes[0 +: N_BITS]            = base_routes[(N-1)*N_BITS +: N_BITS];
+		#4;
+		// Zeragem de índices ímpar
+		for (i = 0; i < N; i = i +1) begin
+			if (i[0]) output_enable[i] = 1'b0;
+		end
+		#4;
+		output_enable = { (N){1'b0} };
+		#4;
 
 		// $display("\nTESTE - MAPEAMENTO TOTAL 4");
 		// // TODO
