@@ -67,6 +67,8 @@ module tb_crossbar_switch;
 
 		shift = 0;
 
+		$display("\n=== CROSSBAR SWITCH BARREL SHIFTER NxN COM BARRAMENTO W (N=%0d, W=%0d), DESLOCAMENTO A ESQUERDA ===", N, W);
+
 		$display("\nTESTE 1 - MAPEAMENTO TOTAL 1, SEGUIDA POR MAPEAMENTO PARCIAL 1 (ALGUMAS PORTAS DE ENTRADAS MAPEADAS PARA SAIDAS)");
 		routes = base_routes;
 		output_enable = { (N){1'b1} };
@@ -77,7 +79,7 @@ module tb_crossbar_switch;
 		end
 		#4;
 
-		$display("\nTESTE 3 - MAPEAMENTO TOTAL 2, SEGUIDA POR MAPEAMENTO TOTAL 3, SEGUIDA POR MAPEAMENTO DESATIVADO");
+		$display("\nTESTE 2 - MAPEAMENTO TOTAL 2, SEGUIDA POR MAPEAMENTO TOTAL 3, SEGUIDA POR MAPEAMENTO DESATIVADO");
 		output_enable = { (N){1'b1} };
 		shift = 1;
 		routes = rotate_routes(base_routes, shift);
@@ -88,7 +90,7 @@ module tb_crossbar_switch;
 		output_enable = { (N){1'b0} };
 		#4;
 
-		$display("\nTESTE 4 - MAPEAMENTO TOTAL INVALIDO 1 (TODAS AS PORTAS DE ENTRADAS MAPEADAS PARA SAIDAS, MAS COMBINACAO NAO SUPORTADA PELO BARREL SHIFTER)");
+		$display("\nTESTE 3 - MAPEAMENTO TOTAL INVALIDO 1 (TODAS AS PORTAS DE ENTRADAS MAPEADAS PARA SAIDAS, MAS COMBINACAO NAO SUPORTADA PELO BARREL SHIFTER)");
 		output_enable = { (N){1'b1} };
 		j = N-1;
 		for (i = 0; i < N; i = i + 1) begin
@@ -97,8 +99,7 @@ module tb_crossbar_switch;
 		end
 		#4;
 
-		$display("\nTESTE - MAPEAMENTO TOTAL INVALIDO 2, SEGUIDA POR MAPEAMENTO PARCIAL INVALIDO 1, SEGUIDA POR MAPEAMENTO DESATIVADO");
-		shift = 1;
+		$display("\nTESTE 4 - MAPEAMENTO TOTAL INVALIDO 2, SEGUIDA POR MAPEAMENTO PARCIAL INVALIDO 1, SEGUIDA POR MAPEAMENTO DESATIVADO");
 		routes = base_routes;
 		routes[(N-1)*N_BITS +: N_BITS] = base_routes[0 +: N_BITS];
 		routes[0 +: N_BITS]            = base_routes[(N-1)*N_BITS +: N_BITS];
@@ -111,26 +112,22 @@ module tb_crossbar_switch;
 		output_enable = { (N){1'b0} };
 		#4;
 
-		// $display("\nTESTE - MAPEAMENTO TOTAL 4");
-		// // TODO
-		// // #4;
-		//
-		// $display("\nTESTE - MAPEAMENTO PARCIAL INVALIDO (ALGUMAS PORTAS DE ENTRADAS MAPEADAS PARA SAIDAS, MAS COMBINACAO NAO SUPORTADA PELO BARREL SHIFTER)");
-		// // TODO
-		// // #4;
-		//
-		// $display("\nTESTE - MAPEAMENTO TOTAL 5");
-		// // TODO
-		// // #8;
-		//
-		// $display("\nTESTE - MAPEAMENTO COM COLISAO (A MESMA PORTA DE ENTRADA MAPEADA PARA MULTIPLAS SAIDAS)");
-		// // TODO
-		// // #8;
-		//
-		// $display("\nTESTE - MAPEAMENTO COM FALSA COLISAO (A MESMA PORTA DE ENTRADA MAPEADA PARA MULTIPLAS SAIDAS, MAS APENAS 1 DELAS HABILITADA)");
-		// // #8;
+		$display("\nTESTE 5 - MAPEAMENTO TOTAL 4");
+		output_enable = { (N){1'b1} };
+		shift = N-1;
+		routes = rotate_routes(base_routes, shift);
+		#4;
 
-		$display("");
+		$display("\nTESTE 6 - MAPEAMENTO COM COLISAO (A MESMA PORTA DE ENTRADA MAPEADA PARA MULTIPLAS SAIDAS)");
+		routes = base_routes;
+		routes[(N-1)*N_BITS +: N_BITS] = base_routes[N_BITS +: N_BITS];
+		#4;
+
+		$display("\nTESTE 7 - MAPEAMENTO COM FALSA COLISAO (A MESMA PORTA DE ENTRADA MAPEADA PARA MULTIPLAS SAIDAS, MAS APENAS 1 DELAS HABILITADA)");
+		output_enable[N-1] = 1'b0;
+		#4;
+
+		$display("\nFIM TESTES\n");
 
 		$stop;
 	end
